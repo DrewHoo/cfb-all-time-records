@@ -32,7 +32,7 @@ const BASE = '/cfb-all-time-records';
 const SITE = 'cfb-all-time-records';
 
 /** Bump on any change to what the card draws or how a URL reads; it keys the edge cache, with the latest game the data counts. */
-const CARD_VERSION = '2026-10-30c';
+const CARD_VERSION = '2026-11-29a';
 
 // Analytics: one Mixpanel event per link preview, sent server-side to the
 // index site's project (the public token its embed carries; a project token
@@ -95,8 +95,6 @@ async function logoUri(src: string | null | undefined): Promise<string | null> {
   } catch { return null; }
 }
 
-const int = (n: number) => n.toLocaleString('en-US');
-
 /** the board card: the top of the ranked board, the open program swapped in and lit */
 async function footballCard(origin: string, search: string): Promise<Response> {
   const q = F.parseUrl(search);
@@ -108,7 +106,7 @@ async function footballCard(origin: string, search: string): Promise<Response> {
     heading: S.footballCardHeading(q),
     words: S.footballSentence(q),
     rows,
-    footer: `${int(board.total)} ${q.conf ? `${q.conf} ` : ''}programs · through ${q.until ?? F.THROUGH} · drewhoover.com`,
+    footer: S.footballCardFooter(q, board),
   });
 }
 

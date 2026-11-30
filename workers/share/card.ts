@@ -29,7 +29,7 @@ export interface Card {
   /** the whole sentence */
   words: string;
   rows: CardRow[];
-  /** "136 PROGRAMS · THROUGH 2025 · DREWHOOVER.COM" */
+  /** "136 PROGRAMS · DREWHOOVER.COM/CFB-ALL-TIME-RECORDS" */
   footer: string;
 }
 

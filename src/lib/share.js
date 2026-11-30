@@ -71,3 +71,7 @@ export function footballCardRows(board, q, n = 6) {
   }));
 }
 export const footballCardHeading = (q) => `${q.conf ? q.conf : 'FBS'} programs by ${F.measure(q)}`;
+/** the site's address as a card's footer prints it, so an image saved off the page still says where it came from */
+export const FOOTBALL_ADDRESS = 'drewhoover.com/cfb-all-time-records';
+/** "136 programs · drewhoover.com/cfb-all-time-records", "16 SEC programs · …". The date the counts run through is in the card's sentence, and the two don't fit the card's 720px column together. */
+export const footballCardFooter = (q, board) => `${int(board.total)} ${q.conf ? `${q.conf} ` : ''}programs · ${FOOTBALL_ADDRESS}`;
