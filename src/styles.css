@@ -197,11 +197,11 @@ footer a:hover { color: var(--cream); }
 .stats b { font-family: 'Graduate', serif; font-weight: 400; font-size: 22px; letter-spacing: 0; line-height: 1.2; color: var(--ink); margin-top: 2px; }
 .stats small { font-size: 10px; letter-spacing: 0.02em; text-transform: none; color: var(--ink-muted); line-height: 1.4; }
 
-/* "Save image" (SaveImage.jsx): a quiet button, the lifted surface under the dateline's mono words, at the right of the
-   sentence and level with its first line, the sentence running around it. Its target is 44px whatever its box is */
+/* "Save image" (SaveImage.jsx). In an open row: a quiet button, the lifted surface under mono words, at the right of the
+   program's name beside the close mark. Its target is 44px whatever its box is */
 .save-image {
-  float: right; position: relative; display: inline-flex; align-items: center; gap: 6px;
-  height: 32px; padding: 0 11px; margin: calc((18px * 1.7 - 32px) / 2) 0 4px 14px;
+  position: relative; display: inline-flex; align-items: center; gap: 6px;
+  height: 32px; padding: 0 11px;
   background: var(--bg-lift); border: 1px solid var(--line); border-radius: 6px;
   font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; letter-spacing: 0.02em; line-height: 1;
   color: var(--ink-muted); text-decoration: none; white-space: nowrap;
@@ -212,9 +212,17 @@ footer a:hover { color: var(--cream); }
 .save-image:hover, .save-image:focus-visible { color: var(--cream); }
 .save-image:hover svg, .save-image:focus-visible svg { color: var(--cream); }
 .save-image:active { transform: scale(0.97); }
-/* in an open row: at the right of the program's name, beside the close mark */
-.panel-head .save-image { float: none; margin: 0 0 0 auto; }
+.panel-head .save-image { margin-left: auto; }
 .panel-head .save-image + .panel-close { margin-left: 2px; }
+/* the page's own, in the dateline's icon row after the share mark: the row's style, the icon and the dateline's words
+   with no box. The lead is centered, and a centered sentence wraps unevenly around a button at its right (Drew,
+   2026-11-30) */
+.save-image.in-row {
+  height: auto; padding: 6px; gap: 6px; background: transparent; border: none; border-radius: 4px;
+  font-size: inherit; font-weight: 400; letter-spacing: inherit; text-transform: uppercase; color: var(--ink-faint);
+}
+.save-image.in-row svg { width: 15px; height: 15px; color: inherit; }
+.save-image.in-row:hover, .save-image.in-row:focus-visible { color: var(--cream); }
 .panel-id { min-width: 0; }
 
 /* the preview over the page: the page behind in its own color at 70%, a sheet up from the bottom on a phone, a box in the
@@ -274,7 +282,6 @@ footer .credit .nowrap { white-space: nowrap; }
   .rec b { display: block; margin: 0; }
   .val { font-size: 19px; }
   .stats { grid-template-columns: repeat(2, 1fr); }
-  .save-image { margin-top: calc((17px * 1.7 - 32px) / 2); }
   /* the credit's two phrases don't fit one line: the address takes the second, whole, and the rule goes */
   .preview-credit .rule { display: none; }
   .preview-credit .addr { display: block; }

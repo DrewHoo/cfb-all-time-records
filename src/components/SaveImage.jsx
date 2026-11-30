@@ -44,10 +44,10 @@ function download(file) {
 
 /**
  * The button. `image` is `footballImage(q)` from share.js, `alt` the image in words, `from` where the button sits (`board`
- * beside the sentence, `panel` in an open row), and `q` the state the image shows, sent with each count the way `share`
- * sends it.
+ * in the dateline's icon row, `panel` in an open row), and `q` the state the image shows, sent with each count the way
+ * `share` sends it. `inRow` draws it in the icon row's style, the icon and its words with no box.
  */
-export function SaveImage({ image, alt, from, q, isMobile }) {
+export function SaveImage({ image, alt, from, q, isMobile, inRow = false }) {
   const href = `${BASE}${image.path}`;
   const [open, setOpen] = useState(false);
   // the preview mounts on the first tap, so the prerender and the hydrate draw only the link
@@ -65,7 +65,7 @@ export function SaveImage({ image, alt, from, q, isMobile }) {
   };
   return (
     <>
-      <a ref={opener} className="save-image" href={href} download={image.file} onClick={show} aria-haspopup="dialog">
+      <a ref={opener} className={inRow ? 'save-image in-row' : 'save-image'} href={href} download={image.file} onClick={show} aria-haspopup="dialog">
         <PictureIcon />
         Save image
       </a>

@@ -84,7 +84,7 @@ export const FOOTBALL_CREDIT = 'All-Time Records';
 /**
  * The image "Save image" hands over, under the site's base: the og card of the board `q` says, the open program lit when
  * `q.t` is set. The default board's card is the committed `og.png`, the one its link unfurls with; any other board's is
- * the worker's `share/og.png`. The sentence's button passes the board without its open program, a row's passes it with.
+ * the worker's `share/og.png`. The icon row's button passes the board without its open program, a row's passes it with.
  */
 export function footballImage(q) {
   const state = F.toUrl(q);
@@ -94,5 +94,5 @@ export function footballImage(q) {
     file: `cfb-all-time-records${state.replace(/[^a-z0-9]+/gi, '-')}.png`,
   };
 }
-/** the board without its open program, for the button beside the sentence */
+/** the board without its open program, for the button in the icon row */
 export const boardOnly = (q) => ({ ...q, t: null });

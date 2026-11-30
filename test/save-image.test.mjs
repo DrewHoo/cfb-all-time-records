@@ -21,12 +21,22 @@ after(() => vite?.close());
 const q = (search) => F.parseUrl(search);
 
 test('the page as it arrives has the button as a plain link to the default board’s card', () => {
-  const link = html.match(/<a class="save-image"[^>]*>/)?.[0];
+  const link = html.match(/<a class="save-image[^"]*"[^>]*>/)?.[0];
   assert.ok(link, 'no Save image link in dist/index.html');
   assert.match(link, /href="\/cfb-all-time-records\/og\.png"/);
   assert.match(link, /download="cfb-all-time-records\.png"/);
   // the words, after the picture
-  assert.match(html, /<a class="save-image"[^>]*><svg[\s\S]*?<\/svg>Save image<\/a>/);
+  assert.match(html, /<a class="save-image in-row"[^>]*><svg[\s\S]*?<\/svg>Save image<\/a>/);
+});
+
+test('the page’s button is in the icon row, and the sentence is only the sentence', () => {
+  // on a site whose lead is centered the button is in the icon row (Drew, 2026-11-30)
+  const row = html.match(/<span class="dateline-acts">([\s\S]*?)<\/span><\/div>/)?.[1];
+  assert.ok(row, 'no icon row');
+  assert.match(row, /<a class="save-image in-row" href="\/cfb-all-time-records\/og\.png"/);
+  const sentence = html.match(/<p class="sentence">([\s\S]*?)<\/p>/)?.[1];
+  assert.ok(sentence, 'no sentence');
+  assert.doesNotMatch(sentence, /save-image/);
 });
 
 test('the footer says how to credit a number, with the site’s address', () => {
@@ -51,7 +61,7 @@ test('any other board hands over the worker’s card of that board', () => {
   assert.equal(S.footballImage(sec).file, 'cfb-all-time-records-sort-winPct-since-1978-conf-SEC.png');
 });
 
-test('the sentence’s button leaves the open program out; the open row’s carries it', () => {
+test('the icon row’s button leaves the open program out; the open row’s carries it', () => {
   const open = q('?sort=winPct&conf=SEC&t=vanderbilt');
   assert.equal(open.t, 'vanderbilt');
   const board = S.footballImage(S.boardOnly(open));
@@ -59,7 +69,7 @@ test('the sentence’s button leaves the open program out; the open row’s carr
   assert.doesNotMatch(board.path, /[?&]t=/);
   assert.match(row.path, /^share\/og\.png\?.*\bt=vanderbilt\b/);
   assert.match(row.file, /-t-vanderbilt\.png$/);
-  // a program open on the default board: the row's card is drawn, the sentence's is the default board's file
+  // a program open on the default board: the row's card is drawn, the icon row's is the default board's file
   assert.equal(S.footballImage(S.boardOnly(q('?t=alabama'))).path, 'og.png');
   assert.equal(S.footballImage(q('?t=alabama')).path, 'share/og.png?t=alabama');
 });

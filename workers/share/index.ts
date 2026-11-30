@@ -143,7 +143,7 @@ function shareWords(search: string): { title: string; description: string; canon
     title: `${S.footballTitle(q, board)} · drewhoover.com`,
     description: S.footballDescription(q, board),
     canon: F.toUrl(q),
-    // the sentence's button: the board without its open program, which opens only after the page's script runs
+    // the icon row's button: the board without its open program, which opens only after the page's script runs
     image: S.footballImage(S.boardOnly(q)),
   };
 }
@@ -214,9 +214,9 @@ export default {
         .on('meta[name="twitter:image"]', content(img))
         .on('meta[name="twitter:title"]', content(words.title))
         .on('meta[name="twitter:description"]', content(words.description))
-        // the prerendered "Save image" is the default board's: a shared address hands over its own board, so the link
-        // works with no script and a reader of the text alone gets this board's image
-        .on('a.save-image', { element(e) { e.setAttribute('href', `${BASE}/${words.image.path}`); e.setAttribute('download', words.image.file); } })
+        // the prerendered "Save image" in the icon row is the default board's: a shared address hands over its own board,
+        // so the link works with no script and a reader of the text alone gets this board's image
+        .on('a.save-image.in-row', { element(e) { e.setAttribute('href', `${BASE}/${words.image.path}`); e.setAttribute('download', words.image.file); } })
         .transform(res);
     } catch (e) {
       console.log(JSON.stringify({ event: 'share_rewrite_failed', url: url.pathname + url.search, error: String(e) }));

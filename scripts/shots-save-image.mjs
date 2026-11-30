@@ -34,21 +34,22 @@ for (const s of SCREENS) {
     await page.evaluate(() => document.fonts.ready);
   };
 
-  // the default board: the button beside the sentence, linking the committed card
+  // the default board: the button in the icon row, linking the committed card, and nothing in the sentence
   await go('');
-  assert.equal(await page.getAttribute('.sentence .save-image', 'href'), '/cfb-all-time-records/og.png');
+  assert.equal(await page.getAttribute('.dateline .save-image', 'href'), '/cfb-all-time-records/og.png');
+  assert.equal(await page.locator('.sentence .save-image').count(), 0);
   await shot(page, `button.default.${s.name}.jpg`);
 
   // a board the sentence picked: the worker's card of it, in the HTML as it arrives and after the script runs
   const sec = '?sort=winPct&conf=SEC';
   const arrived = await (await context.request.get(`${SITE}${sec}`)).text();
-  assert.match(arrived, /<a class="save-image" href="\/cfb-all-time-records\/share\/og\.png\?sort=winPct&(amp;)?conf=SEC"/);
+  assert.match(arrived, /<a class="save-image in-row" href="\/cfb-all-time-records\/share\/og\.png\?sort=winPct&(amp;)?conf=SEC"/);
   await go(sec);
-  assert.equal(await page.getAttribute('.sentence .save-image', 'href'), '/cfb-all-time-records/share/og.png?sort=winPct&conf=SEC');
+  assert.equal(await page.getAttribute('.dateline .save-image', 'href'), '/cfb-all-time-records/share/og.png?sort=winPct&conf=SEC');
   await shot(page, `button.board.${s.name}.jpg`);
 
-  // its preview, from the sentence's button
-  await page.click('.sentence .save-image');
+  // its preview, from the icon row's button
+  await page.click('.dateline .save-image');
   await page.waitForSelector('.preview .preview-image');
   await page.waitForFunction(() => document.querySelector('.preview .preview-image')?.complete);
   await page.waitForTimeout(700);
@@ -56,11 +57,11 @@ for (const s of SCREENS) {
   await shot(page, `preview.board.${s.name}.jpg`);
   await page.keyboard.press('Escape');
   await page.waitForSelector('.preview', { state: 'detached' });
-  assert.ok(await page.evaluate(() => document.activeElement?.matches('.sentence .save-image')), 'focus went back to the button');
+  assert.ok(await page.evaluate(() => document.activeElement?.matches('.dateline .save-image')), 'focus went back to the button');
 
   // "Copy link" copies the page's address, never the image's; a tap on the page behind closes it, and on a phone so
   // does a swipe down
-  await page.click('.sentence .save-image');
+  await page.click('.dateline .save-image');
   await page.waitForSelector('.preview .preview-actions');
   await page.click('.preview-button.second');
   await page.waitForSelector('.preview-button.second:text("Copied")');
@@ -68,7 +69,7 @@ for (const s of SCREENS) {
   await page.mouse.click(5, 5);
   await page.waitForSelector('.preview', { state: 'detached' });
   if (s.isMobile) {
-    await page.click('.sentence .save-image');
+    await page.click('.dateline .save-image');
     const box = await (await page.waitForSelector('.preview .preview-actions')).boundingBox();
     await page.waitForTimeout(600);
     await page.mouse.move(box.x + box.width / 2, box.y - 30);
@@ -78,13 +79,13 @@ for (const s of SCREENS) {
     await page.waitForSelector('.preview', { state: 'detached' });
   }
 
-  // a program open, far down its board: the row's button carries the row, the sentence's doesn't
+  // a program open, far down its board: the row's button carries the row, the icon row's doesn't
   for (const [name, search] of [['row', `${sec}&t=vanderbilt`], ['row-long', '?sort=bowlPct&t=jacksonville-state']]) {
     await go(search);
     const slug = new URLSearchParams(search).get('t');
     const rowHref = await page.getAttribute(`#t-${slug} .panel .save-image`, 'href');
     assert.match(rowHref, new RegExp(`[?&]t=${slug}$`));
-    assert.doesNotMatch(await page.getAttribute('.sentence .save-image', 'href'), /[?&]t=/);
+    assert.doesNotMatch(await page.getAttribute('.dateline .save-image', 'href'), /[?&]t=/);
     await page.locator(`#t-${slug}`).scrollIntoViewIfNeeded();
     await page.evaluate((id) => document.getElementById(id).scrollIntoView({ block: 'center' }), `t-${slug}`);
     await page.waitForTimeout(300);

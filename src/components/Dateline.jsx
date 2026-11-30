@@ -1,12 +1,12 @@
 // The line above the title: provenance on the left, the icon bar on the
-// right: find a program, ko-fi, share.
+// right: find a program, ko-fi, share, and "Save image" (the children).
 import { track } from '../lib/analytics.js';
 import { KOFI_URL } from './Notes.jsx';
 import { SchoolPicker } from './SchoolPicker.jsx';
 import { ShareIcon, SearchIcon, CoffeeIcon, CloseIcon } from './Icons.jsx';
 
-/** `here`: the page, the `from` its clicks report. `find`: { items, onPick, placeholder, title, none } */
-export function NavIcons({ here, find, onShare, copied, isMobile }) {
+/** `here`: the page, the `from` its clicks report. `find`: { items, onPick, placeholder, title, none }. `children` go last */
+export function NavIcons({ here, find, onShare, copied, isMobile, children }) {
   return (
     <span className="dateline-acts">
       {find && (
@@ -16,6 +16,7 @@ export function NavIcons({ here, find, onShare, copied, isMobile }) {
       )}
       <a className="ico" href={KOFI_URL} onClick={() => track('kofi', { from: `icons ${here}` })} aria-label="Buy me a coffee"><CoffeeIcon /></a>
       <button className="ico" onClick={onShare} aria-label="Share"><ShareIcon /></button>
+      {children}
       {copied && <span className="toast">copied</span>}
     </span>
   );

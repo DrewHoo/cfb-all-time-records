@@ -121,13 +121,15 @@ export default function FootballRecords() {
   return (
     <main>
       <Dateline span={`through ${F.THROUGH}`}>
-        <NavIcons here="board" find={find} onShare={onShare} copied={copied} isMobile={isMobile} />
+        <NavIcons here="board" find={find} onShare={onShare} copied={copied} isMobile={isMobile}>
+          {/* the board's card, without the open program: the open row has its own. In the icon row, not beside the
+              sentence: a centered sentence wraps unevenly around a button at its right (Drew, 2026-11-30) */}
+          <SaveImage image={footballImage(boardOnly(q))} alt={footballSentence(q)} from="board" q={boardOnly(q)} isMobile={isMobile} inRow />
+        </NavIcons>
       </Dateline>
       <h1>College Football All-Time Records</h1>
 
       <p className="sentence">
-        {/* the board's card, without the open program: the open row has its own */}
-        <SaveImage image={footballImage(boardOnly(q))} alt={footballSentence(q)} from="board" q={boardOnly(q)} isMobile={isMobile} />
         <Picker value={q.conf} options={confOptions} onChange={setConf} ariaLabel="Conference" />{' '}
         FBS programs ranked by{' '}
         <Picker value={q.sort} options={sortOptions} onChange={setSort} ariaLabel="Ranked by" />{' '}
