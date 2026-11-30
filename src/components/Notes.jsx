@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { track } from '../lib/analytics.js';
 import { bakedLinks, drawnLinks, tapLink, blockShown, isPun } from '../lib/readNext.js';
+import { FOOTBALL_CREDIT, FOOTBALL_ADDRESS } from '../lib/share.js';
 
 export const KOFI_URL = 'https://ko-fi.com/drewhooverdotcom';
 export const REPO_URL = 'https://github.com/DrewHoo/cfb-all-time-records';
@@ -78,6 +79,11 @@ export function Method({ children }) {
 export function SiteFooter() {
   return (
     <footer>
+      {/* for someone reusing a number: the name and address the card's footer and the preview's credit also say. The
+          board is one page, so its address is the site's, whatever the query says */}
+      <p className="credit">
+        Using a number from this page? Credit it as “Source: <span className="nowrap">{FOOTBALL_CREDIT}</span>, {FOOTBALL_ADDRESS}”.
+      </p>
       <a href="https://drewhoover.com/">drewhoover.com</a> · <a href={REPO_URL}>source &amp; data</a> ·{' '}
       <a href={KOFI_URL} onClick={() => track('kofi', { from: 'footer' })}>buy me a coffee</a>
     </footer>

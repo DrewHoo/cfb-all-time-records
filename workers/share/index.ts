@@ -9,6 +9,9 @@
 //   /share/og.png   the card drawn on demand (card.ts) from the data this
 //                   bundle carries (src/data): the top of the board, the
 //                   open program swapped in and lit. Cached at the edge.
+//                   It's also what the page's "Save image" hands over, so
+//                   each request says how it was made (`how`), and the
+//                   rewrite above points the page's own link at it.
 //   old addresses   the board lived at /football.html (301 to the root, query
 //                   kept); the championship grid that was the root moved to
 //                   collegiate-championships, so a ?s= address 301s there.
@@ -69,6 +72,20 @@ function report(env: Env, ctx: ExecutionContext, request: Request, event: string
   } catch {}
 }
 
+/**
+ * How a request for a card says it was made (Sec-Fetch-Dest), so a reader saving the image can be told from a link
+ * preview: `image` for a picture on a page (the preview's), `fetch` for a script's (the preview reading the file for a
+ * phone's share sheet), `navigation` for the address by itself (the plain link, a download), `bare` where it doesn't say
+ * (a link preview's fetcher). Putting Up Numbers' share image counts the same way.
+ */
+const howOf = (request: Request): string => {
+  const dest = request.headers.get('sec-fetch-dest');
+  if (!dest) return 'bare';
+  if (dest === 'empty') return 'fetch';
+  if (dest === 'document') return 'navigation';
+  return dest;
+};
+
 /** the board's address: the root (and index.html) */
 const isBoard = (pathname: string): boolean => { const p = pathname.replace(BASE, ''); return p === '/' || p === '' || p === '/index.html'; };
 /** the board's old address, before it became the root */
@@ -118,11 +135,17 @@ async function buffered(res: Response): Promise<Response> {
 }
 
 /** the shared address's words; null when the address says no more than the prerendered page */
-function shareWords(search: string): { title: string; description: string; canon: string } | null {
+function shareWords(search: string): { title: string; description: string; canon: string; image: { path: string; file: string } } | null {
   const q = F.parseUrl(search);
   if (!F.isShared(q)) return null;
   const board = F.evaluate(q);
-  return { title: `${S.footballTitle(q, board)} · drewhoover.com`, description: S.footballDescription(q, board), canon: F.toUrl(q) };
+  return {
+    title: `${S.footballTitle(q, board)} · drewhoover.com`,
+    description: S.footballDescription(q, board),
+    canon: F.toUrl(q),
+    // the sentence's button: the board without its open program, which opens only after the page's script runs
+    image: S.footballImage(S.boardOnly(q)),
+  };
 }
 
 export default {
@@ -145,7 +168,7 @@ export default {
         if (!canon) throw new Error('an address with nothing to draw');
         const key = new Request(`${url.origin}${url.pathname}?v=${CARD_VERSION}-${F.THROUGH.replace(/\W+/g, '')}&${canon.slice(1)}`, { method: 'GET' });
         const cached = await caches.default.match(key);
-        report(env, ctx, request, 'share card', { ...urlProps(url), cached: !!cached });
+        report(env, ctx, request, 'share card', { ...urlProps(url), cached: !!cached, how: howOf(request) });
         if (cached) return cached;
         const res = await buffered(await footballCard(origin, url.search));
         ctx.waitUntil(caches.default.put(key, res.clone()));
@@ -155,6 +178,12 @@ export default {
         // the committed image, so a share still carries something
         return Response.redirect(`${origin}${BASE}/og.png`, 302);
       }
+    }
+
+    // 1b. the default board's card is the committed og.png, which Pages serves: counted on its way through, the same
+    // event as a drawn card's, since "Save image" on the default board hands this file over
+    if (url.pathname === `${BASE}/og.png` && request.method === 'GET') {
+      report(env, ctx, request, 'share card', { ...urlProps(url), cached: null, how: howOf(request) });
     }
 
     // 2. everything else: origin, with <head> rewritten where the address
@@ -185,6 +214,9 @@ export default {
         .on('meta[name="twitter:image"]', content(img))
         .on('meta[name="twitter:title"]', content(words.title))
         .on('meta[name="twitter:description"]', content(words.description))
+        // the prerendered "Save image" is the default board's: a shared address hands over its own board, so the link
+        // works with no script and a reader of the text alone gets this board's image
+        .on('a.save-image', { element(e) { e.setAttribute('href', `${BASE}/${words.image.path}`); e.setAttribute('download', words.image.file); } })
         .transform(res);
     } catch (e) {
       console.log(JSON.stringify({ event: 'share_rewrite_failed', url: url.pathname + url.search, error: String(e) }));
