@@ -197,6 +197,81 @@ footer a:hover { color: var(--cream); }
 .stats b { font-family: 'Graduate', serif; font-weight: 400; font-size: 22px; letter-spacing: 0; line-height: 1.2; color: var(--ink); margin-top: 2px; }
 .stats small { font-size: 10px; letter-spacing: 0.02em; text-transform: none; color: var(--ink-muted); line-height: 1.4; }
 
+/* "Save image" (SaveImage.jsx). In an open row: a quiet button, the lifted surface under mono words, at the right of the
+   program's name beside the close mark. Its target is 44px whatever its box is */
+.save-image {
+  position: relative; display: inline-flex; align-items: center; gap: 6px;
+  height: 32px; padding: 0 11px;
+  background: var(--bg-lift); border: 1px solid var(--line); border-radius: 6px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; letter-spacing: 0.02em; line-height: 1;
+  color: var(--ink-muted); text-decoration: none; white-space: nowrap;
+  transition: color 0.15s, transform 0.15s;
+}
+.save-image::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+.save-image svg { flex: none; color: var(--ink-faint); transition: color 0.15s; }
+.save-image:hover, .save-image:focus-visible { color: var(--cream); }
+.save-image:hover svg, .save-image:focus-visible svg { color: var(--cream); }
+.save-image:active { transform: scale(0.97); }
+.panel-head .save-image { margin-left: auto; }
+.panel-head .save-image + .panel-close { margin-left: 2px; }
+/* the page's own, in the dateline's icon row after the share mark: the row's style, the icon and the dateline's words
+   with no box. The lead is centered, and a centered sentence wraps unevenly around a button at its right (Drew,
+   2026-11-30) */
+.save-image.in-row {
+  height: auto; padding: 6px; gap: 6px; background: transparent; border: none; border-radius: 4px;
+  font-size: inherit; font-weight: 400; letter-spacing: inherit; text-transform: uppercase; color: var(--ink-faint);
+}
+.save-image.in-row svg { width: 15px; height: 15px; color: inherit; }
+.save-image.in-row:hover, .save-image.in-row:focus-visible { color: var(--cream); }
+.panel-id { min-width: 0; }
+
+/* the preview over the page: the page behind in its own color at 70%, a sheet up from the bottom on a phone, a box in the
+   middle on a desktop. The sheet moves on vaul's curve, as the finder's does, and the box on the same curve */
+.preview-dim { position: fixed; inset: 0; z-index: 30; background: rgba(40, 33, 39, 0.7); }
+.preview {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 31; outline: none;
+  background: var(--bg-lift); border-top: 1px solid var(--ink-faint); border-radius: 12px 12px 0 0;
+  display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 34px 16px 22px;
+}
+.preview::before { content: ''; position: absolute; top: 8px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--ink-faint); }
+.preview-x { position: absolute; top: 4px; right: 6px; padding: 13px; color: var(--ink-muted); }
+.preview-image { display: block; width: 100%; max-width: 560px; height: auto; aspect-ratio: 1200 / 630; border-radius: 4px; background: var(--bg); user-select: none; -webkit-user-drag: none; }
+.preview-actions { display: flex; gap: 8px; width: 100%; max-width: 560px; }
+.preview-button {
+  all: unset; position: relative; box-sizing: border-box; flex: 1; display: inline-flex; align-items: center; justify-content: center;
+  height: 42px; padding: 0 14px; border-radius: 6px; cursor: pointer; white-space: nowrap;
+  font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; font-weight: 600; letter-spacing: 0.04em;
+  transition: transform 0.15s, background-color 0.15s;
+}
+.preview-button:active { transform: scale(0.97); }
+.preview-button:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+.preview-button.first { background: var(--cream); color: var(--bg); }
+.preview-button.second { color: var(--cream); box-shadow: inset 0 0 0 1px var(--ink-faint); }
+.preview-button.second:hover { box-shadow: inset 0 0 0 1px var(--cream); }
+.preview-credit { margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.04em; color: var(--ink-faint); text-align: center; }
+.preview-credit .rule { display: inline-block; width: 1px; height: 0.95em; margin: 0 9px -0.12em 0; background: var(--ink-faint); opacity: 0.6; }
+.preview.box {
+  inset: 0; margin: auto; width: min(608px, calc(100vw - 48px)); height: fit-content; max-height: calc(100vh - 48px);
+  border: 1px solid var(--ink-faint); border-radius: 10px; padding: 46px 24px 22px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.preview.box::before { display: none; }
+.preview.box[data-state='open'] { animation: preview-in 0.35s cubic-bezier(0.32, 0.72, 0, 1); }
+.preview.box[data-state='closed'] { animation: preview-out 0.15s cubic-bezier(0.32, 0.72, 0, 1); }
+.preview-dim[data-state='open'] { animation: dim-in 0.35s cubic-bezier(0.32, 0.72, 0, 1); }
+.preview-dim[data-state='closed'] { animation: dim-out 0.15s cubic-bezier(0.32, 0.72, 0, 1); }
+@keyframes preview-in { from { opacity: 0; transform: scale(0.94); } }
+@keyframes preview-out { to { opacity: 0; transform: scale(0.97); } }
+@keyframes dim-in { from { opacity: 0; } }
+@keyframes dim-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .save-image, .preview-button { transition: none; }
+  .save-image:active, .preview-button:active { transform: none; }
+  .preview.box, .preview-dim { animation: none !important; }
+}
+/* the footer's line on crediting a number: its address can break on a phone */
+footer .credit { margin: 0 0 10px; overflow-wrap: anywhere; }
+footer .credit .nowrap { white-space: nowrap; }
+
 @media (max-width: 640px) {
   main { padding: 20px 16px 64px; }
   .dateline { font-size: 9.5px; letter-spacing: 0.12em; }
@@ -207,4 +282,7 @@ footer a:hover { color: var(--cream); }
   .rec b { display: block; margin: 0; }
   .val { font-size: 19px; }
   .stats { grid-template-columns: repeat(2, 1fr); }
+  /* the credit's two phrases don't fit one line: the address takes the second, whole, and the rule goes */
+  .preview-credit .rule { display: none; }
+  .preview-credit .addr { display: block; }
 }

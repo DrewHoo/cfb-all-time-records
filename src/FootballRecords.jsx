@@ -4,7 +4,7 @@
 // carries the board (?sort=&games=&since=&until=&conf=) and the open row (?t=).
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import * as F from './lib/football.js';
-import { footballSentence, footballShareText, footballTitle, footballClaim, FOOTBALL_SITE } from './lib/share.js';
+import { footballSentence, footballShareText, footballTitle, footballClaim, footballImage, boardOnly, FOOTBALL_SITE } from './lib/share.js';
 import { track } from './lib/analytics.js';
 import { setSubject } from './lib/readNext.js';
 import { Picker } from './components/Picker.jsx';
@@ -12,6 +12,7 @@ import { YearPicker } from './components/YearPicker.jsx';
 import { Dateline, NavIcons } from './components/Dateline.jsx';
 import { ReadNext, Cite, Method, SiteFooter } from './components/Notes.jsx';
 import { CloseIcon } from './components/Icons.jsx';
+import { SaveImage } from './components/SaveImage.jsx';
 import { useShare } from './hooks/useShare.js';
 import { useIsMobile } from './hooks/useIsMobile.js';
 
@@ -120,7 +121,11 @@ export default function FootballRecords() {
   return (
     <main>
       <Dateline span={`through ${F.THROUGH}`}>
-        <NavIcons here="board" find={find} onShare={onShare} copied={copied} isMobile={isMobile} />
+        <NavIcons here="board" find={find} onShare={onShare} copied={copied} isMobile={isMobile}>
+          {/* the board's card, without the open program: the open row has its own. In the icon row, not beside the
+              sentence: a centered sentence wraps unevenly around a button at its right (Drew, 2026-11-30) */}
+          <SaveImage image={footballImage(boardOnly(q))} alt={footballSentence(q)} from="board" q={boardOnly(q)} isMobile={isMobile} inRow />
+        </NavIcons>
       </Dateline>
       <h1>College Football All-Time Records</h1>
 
@@ -164,6 +169,8 @@ export default function FootballRecords() {
                       <span className="panel-name">{t.name}</span>
                       <span className="panel-meta">{t.conference} · {t.years} season{t.years === 1 ? '' : 's'}{span}</span>
                     </div>
+                    {/* the board's card with this program lit, as its own link unfurls */}
+                    <SaveImage image={footballImage(q)} alt={footballClaim(r, board)} from="panel" q={q} isMobile={isMobile} />
                     <button className="ico panel-close" onClick={() => toggle(t.slug)} aria-label="Close"><CloseIcon /></button>
                   </div>
                   <p className="claim">{footballClaim(r, board)}</p>

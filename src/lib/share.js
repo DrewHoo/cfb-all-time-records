@@ -71,3 +71,28 @@ export function footballCardRows(board, q, n = 6) {
   }));
 }
 export const footballCardHeading = (q) => `${q.conf ? q.conf : 'FBS'} programs by ${F.measure(q)}`;
+/** the site's address as a card's footer prints it, so an image saved off the page still says where it came from */
+export const FOOTBALL_ADDRESS = 'drewhoover.com/cfb-all-time-records';
+/** "136 programs · drewhoover.com/cfb-all-time-records", "16 SEC programs · …". The date the counts run through is in the card's sentence, and the two don't fit the card's 720px column together. */
+export const footballCardFooter = (q, board) => `${int(board.total)} ${q.conf ? `${q.conf} ` : ''}programs · ${FOOTBALL_ADDRESS}`;
+
+// ---- "Save image": the og card, handed to a reader on purpose ----
+
+/** the name a credit uses, shorter than the site's: "Source: All-Time Records, drewhoover.com/cfb-all-time-records" */
+export const FOOTBALL_CREDIT = 'All-Time Records';
+
+/**
+ * The image "Save image" hands over, under the site's base: the og card of the board `q` says, the open program lit when
+ * `q.t` is set. The default board's card is the committed `og.png`, the one its link unfurls with; any other board's is
+ * the worker's `share/og.png`. The icon row's button passes the board without its open program, a row's passes it with.
+ */
+export function footballImage(q) {
+  const state = F.toUrl(q);
+  return {
+    path: state ? `share/og.png${state}` : 'og.png',
+    /** what a saved file is called: "cfb-all-time-records-sort-winPct-conf-SEC-t-alabama.png" */
+    file: `cfb-all-time-records${state.replace(/[^a-z0-9]+/gi, '-')}.png`,
+  };
+}
+/** the board without its open program, for the button in the icon row */
+export const boardOnly = (q) => ({ ...q, t: null });
