@@ -38,7 +38,7 @@ export function footballTitle(q, board) {
     const span = F.spanText(q.since, q.until), noun = { all: 'football record', reg: 'regular-season football record', bowl: 'football bowl record' }[board.games];
     return `${row.team.name} ${span ? `${noun}${span}` : `all-time ${noun}`}: ${F.recordText(row.team)}, ${row.rank == null ? 'unranked' : `${row.tied ? 'tied ' : ''}${F.ordinal(row.rank)}`} in ${F.measure(q)} of ${int(board.total)} ${q.conf ? `${q.conf} ` : 'FBS '}programs`;
   }
-  if (!F.isShared(q)) return `All ${int(F.TEAMS.length)} FBS football programs ranked by all-time wins, through ${F.THROUGH}`;
+  if (!F.isShared(q)) return 'College football all-time wins: every FBS team ranked';
   return `${confWords(q)} FBS football programs ranked by ${F.measure(q)}${through(q)}`;
 }
 
